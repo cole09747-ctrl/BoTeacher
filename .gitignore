@@ -1,0 +1,86 @@
+# ====================================================================
+# .gitignore cho EnglishTeachingCenter (Windows & macOS ARM64)
+# ====================================================================
+
+# --- Python & Bytecode ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# --- Môi trường ảo (Virtual Environments) ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- Thư mục & file build thực tế (KHÔNG loại trừ file .spec) ---
+build/
+dist/
+*.exe
+*.msi
+*.dll
+*.app/
+*.dmg
+*.pkg
+icon.iconset/
+resources/app_icon.icns
+
+# --- Cơ sở dữ liệu SQLite thực tế ---
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# --- File sao lưu, snapshot & xuất dữ liệu người dùng ---
+data/backups/
+data/exports/
+data/temp_inspect/
+data/materials/
+data/lesson_attachments/
+PreRestore_Snapshot_*.zip
+PreUpgrade_Snapshot_*.zip
+ETC_Backup_*.zip
+*.bak
+*.backup
+
+# --- File tạm, log & thư mục thử nghiệm ---
+scratch/
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# --- Thông tin bí mật, mật khẩu, token, chứng chỉ ---
+.env
+.env.*
+*.secret
+*.key
+*.pem
+*.p12
+*.mobileprovision
+*.certSigningRequest
+secrets.json
+credentials.json
+
+# --- Hệ điều hành & IDE ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.vscode/
+.idea/
