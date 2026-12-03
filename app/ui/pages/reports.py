@@ -590,6 +590,7 @@ class ReportsPage(QWidget):
         self._set_card_val(self.card_cls_good, "—")
         self._set_card_val(self.card_cls_total, "0")
         self.table_class_students.setRowCount(0)
+        self.lbl_quick_summary.setText("Chưa có dữ liệu lớp học")
 
     def _update_class_report(self, class_id: int, from_date: str, to_date: str):
         data = ReportService.get_class_grade_report(class_id, from_date, to_date)
@@ -676,7 +677,7 @@ class ReportsPage(QWidget):
             if item.widget(): item.widget().deleteLater()
 
         self.layout_stu_info.addWidget(QLabel(f"<b>Họ và tên:</b> {stu.get('full_name')} ({stu.get('student_code')})"), 0, 0)
-        self.layout_stu_info.addWidget(QLabel(f"<b>Khối lớp:</b> Lớp {stu.get('grade_level', '—')}  |  <b>Trường:</b> {stu.get('school', '—')}"), 0, 1)
+        self.layout_stu_info.addWidget(QLabel(f"<b>Khối lớp:</b> Lớp {stu.get('grade_level') or '—'}  |  <b>Trường:</b> {stu.get('school') or '—'}"), 0, 1)
 
         avg_str = f"{g_sum['average_score']:.2f}đ" if g_sum['average_score'] is not None else "Chưa có điểm"
         self.layout_stu_info.addWidget(QLabel(f"<b>Điểm trung bình thực tế:</b> <span style='color: #1a237e; font-size: 13px; font-weight: bold;'>{avg_str}</span>"), 1, 0)
@@ -752,15 +753,15 @@ class ReportsPage(QWidget):
             self.table_student_exams.setItem(r_idx, 1, QTableWidgetItem(ex.get("exam_title") or ""))
             self.table_student_exams.setItem(r_idx, 2, QTableWidgetItem(ex.get("exam_type") or ""))
 
-            raw_s = f"{ex.get('score', 0):g} / {ex.get('max_possible', 10):g}đ"
+            raw_s = f"{(ex.get('score') or 0):g} / {(ex.get('max_possible') or 10):g}đ"
             self.table_student_exams.setItem(r_idx, 3, QTableWidgetItem(raw_s))
 
-            it_10 = QTableWidgetItem(f"{ex.get('score_on_10', 0):.2f}đ")
+            it_10 = QTableWidgetItem(f"{(ex.get('score_on_10') or 0):.2f}đ")
             it_10.setFont(QFont("Segoe UI", 9, QFont.Bold))
             it_10.setForeground(QColor("#1a237e"))
             self.table_student_exams.setItem(r_idx, 4, it_10)
 
-            obj_s = f"TN: {ex.get('objective_score', 0):g}đ | TL: {ex.get('essay_score', 0):g}đ"
+            obj_s = f"TN: {(ex.get('objective_score') or 0):g}đ | TL: {(ex.get('essay_score') or 0):g}đ"
             self.table_student_exams.setItem(r_idx, 5, QTableWidgetItem(obj_s))
 
             fb_str = ex.get("teacher_feedback") or ex.get("notes") or "—"

@@ -432,8 +432,8 @@ def _migrate_classes_tables(db):
         ("transfer_date", "TEXT"),
         ("transferred_to_class_id", "INTEGER"),
         ("notes", "TEXT"),
-        ("created_at", "TEXT DEFAULT (datetime('now', 'localtime'))"),
-        ("updated_at", "TEXT DEFAULT (datetime('now', 'localtime'))"),
+        ("created_at", "TEXT"),
+        ("updated_at", "TEXT"),
     ]
 
     for col_name, col_type in cs_columns_to_add:
@@ -717,6 +717,7 @@ def _migrate_exams_tables(db):
         ("essay_score", "REAL DEFAULT 0.0"),
         ("teacher_feedback", "TEXT"),
         ("status", "TEXT DEFAULT 'Đã chấm'"),
+        ("graded_at", "TEXT"),
     ]
     for col_name, col_type in res_cols_to_add:
         if col_name not in existing_res_cols:
@@ -726,40 +727,48 @@ def _migrate_exams_tables(db):
                 print(f"Lỗi nâng cấp cột {col_name} trong exam_results: {e}")
 
 
+SCHEMA_VERSION = 2
+
+
 def create_tables():
     """Tạo tất cả các bảng trong database (nếu chưa tồn tại).
-    
-    Tự động chụp bản snapshot an toàn trước khi chạy migration nâng cấp cấu trúc nếu CSDL đã có dữ liệu.
+
+    Kiểm tra phiên bản schema qua PRAGMA user_version và tự động chụp bản snapshot
+    an toàn trước khi chạy migration nâng cấp cấu trúc nếu CSDL đã có dữ liệu.
     """
     db = get_db()
+    current_version = db.execute("PRAGMA user_version").fetchone()[0]
 
-    # Cơ chế bảo vệ dữ liệu: Chụp snapshot an toàn trước khi kiểm tra nâng cấp cấu trúc
-    try:
-        import os
-        import zipfile
-        from datetime import datetime
-        from app.config import DB_PATH, BACKUPS_DIR
+    if current_version < SCHEMA_VERSION:
+        # Cơ chế bảo vệ dữ liệu: Chụp snapshot an toàn trước khi kiểm tra nâng cấp cấu trúc
+        try:
+            import os
+            import zipfile
+            from datetime import datetime
+            from app.config import DB_PATH, BACKUPS_DIR
 
-        if os.path.exists(DB_PATH) and os.path.getsize(DB_PATH) > 0 and os.path.exists(BACKUPS_DIR):
-            cur = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='students'")
-            if cur.fetchone():
-                today_prefix = f"PreUpgrade_Snapshot_{datetime.now().strftime('%Y%m%d')}"
-                existing_snaps = [f for f in os.listdir(BACKUPS_DIR) if f.startswith(today_prefix)]
-                if not existing_snaps:
-                    snap_name = f"{today_prefix}_{datetime.now().strftime('%H%M%S')}.zip"
-                    snap_path = os.path.join(BACKUPS_DIR, snap_name)
-                    with zipfile.ZipFile(snap_path, "w", zipfile.ZIP_DEFLATED) as zf:
-                        zf.write(DB_PATH, arcname="database/english_teaching.db")
-    except Exception as e:
-        # Không chặn khởi động nếu việc chụp snapshot phụ thất bại
-        pass
+            if os.path.exists(DB_PATH) and os.path.getsize(DB_PATH) > 0 and os.path.exists(BACKUPS_DIR):
+                cur = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='students'")
+                if cur.fetchone():
+                    today_prefix = f"PreUpgrade_Snapshot_{datetime.now().strftime('%Y%m%d')}"
+                    existing_snaps = [f for f in os.listdir(BACKUPS_DIR) if f.startswith(today_prefix)]
+                    if not existing_snaps:
+                        snap_name = f"{today_prefix}_{datetime.now().strftime('%H%M%S')}.zip"
+                        snap_path = os.path.join(BACKUPS_DIR, snap_name)
+                        with zipfile.ZipFile(snap_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                            zf.write(DB_PATH, arcname="database/english_teaching.db")
+        except Exception:
+            # Không chặn khởi động nếu việc chụp snapshot phụ thất bại
+            pass
 
     db.executescript(SQL_CREATE_TABLES)
-    _migrate_students_table(db)
-    _migrate_classes_tables(db)
-    _migrate_lessons_tables(db)
-    _migrate_materials_tables(db)
-    _migrate_exercises_tables(db)
-    _migrate_questions_table(db)
-    _migrate_exams_tables(db)
+    if current_version < SCHEMA_VERSION:
+        _migrate_students_table(db)
+        _migrate_classes_tables(db)
+        _migrate_lessons_tables(db)
+        _migrate_materials_tables(db)
+        _migrate_exercises_tables(db)
+        _migrate_questions_table(db)
+        _migrate_exams_tables(db)
+        db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     db.commit()

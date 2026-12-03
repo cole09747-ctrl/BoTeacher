@@ -170,16 +170,6 @@ class ReportService:
             return None
 
         students = ClassService.get_students_in_class(class_id)
-        if not students:
-            return {
-                "class_info": class_info,
-                "student_rows": [],
-                "class_average": None,
-                "pass_rate": 0.0,
-                "excellent_rate": 0.0,
-                "distribution": {"Xuất sắc": 0, "Giỏi": 0, "Khá": 0, "Trung bình": 0, "Yếu": 0},
-            }
-
         student_rows = []
         class_all_scores = []
         distribution = {"Xuất sắc": 0, "Giỏi": 0, "Khá": 0, "Trung bình": 0, "Yếu": 0}
@@ -584,6 +574,8 @@ class ReportService:
                 results[sk] = {
                     "question_count": 0,
                     "accuracy_rate": None,
+                    "awarded_points": 0.0,
+                    "possible_points": 0.0,
                     "status_text": "Chưa đủ dữ liệu thống kê",
                 }
             else:

@@ -56,6 +56,7 @@ def _determine_data_dir() -> str:
 DATA_DIR = _determine_data_dir()
 DB_PATH = os.path.join(DATA_DIR, "english_teaching.db")
 EXPORTS_DIR = os.path.join(DATA_DIR, "exports")
+BACKUPS_DIR = os.path.join(DATA_DIR, "backups")
 
 # Khởi tạo các thư mục lưu trữ nếu chưa có
 for _d in [
@@ -65,7 +66,7 @@ for _d in [
     os.path.join(DATA_DIR, "materials", "docs"),
     os.path.join(DATA_DIR, "materials", "images"),
     os.path.join(DATA_DIR, "lesson_attachments"),
-    os.path.join(DATA_DIR, "backups"),
+    BACKUPS_DIR,
     EXPORTS_DIR,
 ]:
     os.makedirs(_d, exist_ok=True)
